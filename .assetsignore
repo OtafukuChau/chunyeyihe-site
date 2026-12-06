@@ -1,0 +1,8 @@
+.git
+.wrangler
+.claude
+*.md
+index.before-art-direction.html
+preview-desktop.jpg
+preview-mobile.jpg
+wrangler.jsonc
