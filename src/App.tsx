@@ -163,7 +163,7 @@ function HomePage({ navigate }: { navigate: (to: RouteId) => void }) {
         </div>
 
         <div className="flagship-stage">
-          <div className="stage-grid">
+          <div className="stage-grid soft-swap" key={current.id}>
             <div className="stage-visual">
               <img src={current.img} alt={current.alt} />
             </div>
@@ -251,7 +251,7 @@ function EjiaoCakePage({ navigate }: { navigate: (to: RouteId) => void }) {
       <div className="grid-2" style={{ alignItems: "start" }}>
         <div>
           <div className="gallery-main">
-            <img src={currentImg.src} alt={currentImg.caption} />
+            <img key={currentImg.src} className="soft-swap" src={currentImg.src} alt={currentImg.caption} />
           </div>
           <div className="gallery-caption">{currentImg.caption}</div>
           <div className="thumb-row" role="tablist" aria-label="产品实拍切换">
@@ -308,7 +308,7 @@ function EjiaoCakePage({ navigate }: { navigate: (to: RouteId) => void }) {
               </button>
             ))}
           </div>
-          <div className="info-panel">
+          <div className="info-panel soft-swap" key={currentIng.name}>
             <div className="kicker" style={{ marginBottom: 4 }}>
               {currentIng.name} · {currentIng.ratio}
             </div>
@@ -363,7 +363,7 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
       <div className="product-detail-grid">
         <div className="product-gallery-col">
           <div className="gallery-main gallery-square">
-            <img src={gallery[imgIdx].src} alt={gallery[imgIdx].caption} />
+            <img key={gallery[imgIdx].src} className="soft-swap" src={gallery[imgIdx].src} alt={gallery[imgIdx].caption} />
           </div>
           <div className="gallery-caption">{gallery[imgIdx].caption}</div>
           <div className="thumb-row">
@@ -652,7 +652,7 @@ function TransparencyPage() {
         </button>
       </div>
 
-      <div className="grid-2" style={{ marginTop: 20, alignItems: "start" }}>
+      <div className="grid-2 soft-swap" key={tab} style={{ marginTop: 20, alignItems: "start" }}>
         <div className="table-card">
           <table className="archival-table">
             <thead>
@@ -722,9 +722,12 @@ export function App({ initialPath }: { initialPath?: string }) {
 
   const navigate = (to: RouteId) => {
     if (to !== route) {
+      const fromIdx = ROUTES.findIndex((r) => r.id === route);
+      const toIdx = ROUTES.findIndex((r) => r.id === to);
+      document.documentElement.dataset.navDir = toIdx >= fromIdx ? "forward" : "backward";
       window.history.pushState({}, "", to);
       runViewTransition(() => setRoute(to));
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   };
 
@@ -760,6 +763,7 @@ export function App({ initialPath }: { initialPath?: string }) {
                 className={route === r.id ? "is-active" : ""}
                 onClick={navClick(r.id)}
               >
+                {route === r.id && <span className="nav-active-pill" aria-hidden="true" />}
                 {r.label}
               </a>
             ))}
@@ -786,13 +790,15 @@ export function App({ initialPath }: { initialPath?: string }) {
         </div>
       </header>
 
-      <main>
-        {route === "/" && <HomePage navigate={navigate} />}
-        {route === "/ejiao-cake" && <EjiaoCakePage navigate={navigate} />}
-        {route === "/iron-gummy" && <IronGummyPage navigate={navigate} />}
-        {route === "/ritual" && <RitualPage />}
-        {route === "/gift" && <GiftPage />}
-        {route === "/transparency" && <TransparencyPage />}
+      <main className="page-main">
+        <div key={route} className="soft-swap">
+          {route === "/" && <HomePage navigate={navigate} />}
+          {route === "/ejiao-cake" && <EjiaoCakePage navigate={navigate} />}
+          {route === "/iron-gummy" && <IronGummyPage navigate={navigate} />}
+          {route === "/ritual" && <RitualPage />}
+          {route === "/gift" && <GiftPage />}
+          {route === "/transparency" && <TransparencyPage />}
+        </div>
       </main>
 
       <footer className="site-footer">
@@ -822,6 +828,7 @@ export function App({ initialPath }: { initialPath?: string }) {
               className={route === id ? "is-active" : ""}
               onClick={navClick(id)}
             >
+              {route === id && <span className="mobile-active-pill" aria-hidden="true" />}
               <svg className="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {id === "/" && <><path d="M3 10.5 12 3l9 7.5" /><path d="M5.5 9.5V20h13V9.5" /></>}
                 {id === "/ejiao-cake" && <><rect x="3.5" y="7" width="17" height="12" rx="3" /><path d="M9.5 7v12M14.5 7v12" /></>}

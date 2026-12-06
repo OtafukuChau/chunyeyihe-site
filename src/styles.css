@@ -153,6 +153,7 @@ button {
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   border-bottom: 1px solid var(--hairline);
+  view-transition-name: site-header;
 }
 
 .header-inner {
@@ -232,24 +233,33 @@ button {
 }
 
 .desktop-nav a {
+  position: relative;
   font-size: 13.5px;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
   padding: 7px 16px;
   border-radius: var(--radius-pill);
-  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  transition: color 0.25s ease;
+  z-index: 1;
 }
 
 .desktop-nav a:hover {
   color: var(--ink);
-  background: color-mix(in oklab, var(--surface) 70%, transparent);
 }
 
 .desktop-nav a.is-active {
-  color: var(--ink);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-active-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-pill);
   background: var(--surface);
-  font-weight: 500;
-  box-shadow: 0 2px 10px color-mix(in oklab, #2a1417 8%, transparent);
+  box-shadow: 0 3px 12px color-mix(in oklab, #2a1417 9%, transparent);
+  view-transition-name: nav-pill;
 }
 
 .header-actions {
@@ -356,6 +366,7 @@ button {
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid var(--hairline-strong);
   box-shadow: 0 16px 38px -8px rgba(32, 12, 16, 0.22);
+  view-transition-name: mobile-dock;
 }
 
 @media (min-width: 820px) {
@@ -365,6 +376,8 @@ button {
 }
 
 .mobile-tabbar a {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -375,7 +388,7 @@ button {
   letter-spacing: 0.02em;
   color: var(--ink-muted);
   gap: 3px;
-  transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--spring-snappy);
+  transition: color 0.25s ease, transform 0.25s var(--spring-snappy);
 }
 
 .mobile-tabbar a:active {
@@ -384,8 +397,16 @@ button {
 
 .mobile-tabbar a.is-active {
   color: var(--accent);
-  background: var(--accent-soft);
   font-weight: 600;
+}
+
+.mobile-active-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  view-transition-name: mobile-pill;
 }
 
 .tab-icon {
@@ -1181,11 +1202,74 @@ button {
   }
 }
 
-/* View Transitions polish (Modern Web Guidance: same-document-transitions) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.28s;
-  animation-timing-function: ease-out;
+/* Directional Silk Page & Tab Transitions (Modern Web Guidance: directional-navigation-transitions) */
+.page-main {
+  view-transition-name: page-content;
+}
+
+@keyframes silk-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.soft-swap {
+  animation: silk-fade-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-out-fwd {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(-26px) scale(0.99); }
+}
+@keyframes page-in-fwd {
+  from { opacity: 0; transform: translateX(26px) scale(0.99); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes page-out-bwd {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(26px) scale(0.99); }
+}
+@keyframes page-in-bwd {
+  from { opacity: 0; transform: translateX(-26px) scale(0.99); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+::view-transition-old(page-content) {
+  animation: page-out-fwd 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(page-content) {
+  animation: page-in-fwd 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-nav-dir="backward"]::view-transition-old(page-content) {
+  animation: page-out-bwd 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-nav-dir="backward"]::view-transition-new(page-content) {
+  animation: page-in-bwd 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-group(nav-pill),
+::view-transition-group(mobile-pill) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(flagship-stage) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-old(mobile-dock),
+::view-transition-new(mobile-dock) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* Footer */
