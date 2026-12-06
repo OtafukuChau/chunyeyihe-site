@@ -743,16 +743,7 @@ export function App({ initialPath }: { initialPath?: string }) {
       <header className="site-header">
         <div className="wrap header-inner">
           <a href="/" className="brand-link" onClick={navClick("/")} aria-label="春也颐和 TUNE SPRING 首页">
-            <svg className="brand-emblem" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <rect x="2" y="2" width="32" height="32" rx="10" stroke="currentColor" strokeWidth="1.4" opacity="0.9" />
-              <rect x="5.5" y="5.5" width="25" height="25" rx="7" stroke="currentColor" strokeWidth="0.9" opacity="0.38" />
-              <path d="M18 10.5c2.6 3 4.2 5.4 4.2 7.8a4.2 4.2 0 1 1-8.4 0c0-2.4 1.6-4.8 4.2-7.8Z" stroke="currentColor" strokeWidth="1.35" />
-              <path d="M18 14.5v10.5M14.5 23.5h7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-            </svg>
-            <span className="brand-lockup">
-              <span className="brand-cn">春也颐和</span>
-              <span className="brand-sub">TUNE SPRING</span>
-            </span>
+            <span className="brand-logo-mark" role="img" aria-label="春也颐和 TUNE SPRING" />
           </a>
 
           <nav className="desktop-nav" aria-label="主导航">
