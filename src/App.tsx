@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import {
   BRAND,
   CAKE_GALLERY,
@@ -18,12 +19,86 @@ function normalizePath(p: string): RouteId {
   return found ? found.id : "/";
 }
 
+function runViewTransition(update: () => void) {
+  if (
+    typeof document !== "undefined" &&
+    "startViewTransition" in document &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    (document as Document & { startViewTransition: (cb: () => void) => void }).startViewTransition(() => {
+      flushSync(update);
+    });
+  } else {
+    update();
+  }
+}
+
+const HOME_SHOWCASE = [
+  {
+    id: "cake" as const,
+    tab: "东阿阿胶糕",
+    eyebrow: "5g × 40 块 · 独立密封小袋",
+    title: "把传统东方茶点，做成每天随手拆的一小块",
+    desc: "阿胶添加量 ≥27%，0 蔗糖添加。打开酒红长礼盒，是 40 枚整齐排好的哑光红袋；掰开切面，黑芝麻与核桃仁清清楚楚。",
+    tags: ["阿胶 ≥27%", "0 蔗糖添加", "200g 礼盒装"],
+    price: "¥69",
+    unit: "约 ¥1.73 / 块",
+    img: "/media/cake-hero.webp",
+    alt: "春也颐和东阿阿胶糕礼盒与独立小袋实拍",
+    route: "/ejiao-cake" as RouteId,
+    buyUrl: LINKS.cakeDouyin,
+  },
+  {
+    id: "candy" as const,
+    tab: "阿胶富铁软糖",
+    eyebrow: "180g 约 60 粒 · 透明旋盖瓶",
+    title: "单粒含铁写清楚，酸甜轻嚼很好坚持",
+    desc: "每粒约 3g 标示含铁 3.6mg，红葡萄与蔓越莓果味咀嚼感。白粉外盒内藏透明旋盖小瓶，放玄关或工位桌角一眼可见。",
+    tags: ["3.6mg 铁 / 粒", "约 60 粒", "透明旋盖瓶"],
+    price: "¥19.9",
+    unit: "约 ¥0.33 / 粒",
+    img: "/media/campaign-candy.webp",
+    alt: "春也颐和阿胶富铁软糖静物展示",
+    route: "/iron-gummy" as RouteId,
+    buyUrl: LINKS.candyDouyin,
+  },
+  {
+    id: "ritual" as const,
+    tab: "早红晚黑组合",
+    eyebrow: "早两粒 · 晚一块 · 每日约 ¥2.39",
+    title: "早上拧盖取软糖，晚上泡茶拆阿胶糕",
+    desc: "不必大张旗鼓的养生，把照顾自己拆成两个毫不费力的小动作。玄关与茶桌各留一处温柔余地。",
+    tags: ["早 · 富铁软糖", "晚 · 东阿阿胶糕", "日均 ≈ ¥2.39"],
+    price: "¥88.9",
+    unit: "双品组合参考价",
+    img: "/media/campaign-ritual.webp",
+    alt: "早红晚黑双品日常轻养生俯拍",
+    route: "/ritual" as RouteId,
+    buyUrl: LINKS.cakeDouyin,
+  },
+];
+
+const HOME_LOOKBOOK = [
+  { title: "实拍 40 袋", sub: "拉开内盒整齐不散乱", img: "/media/cake-40-open.webp", to: "/ejiao-cake" as RouteId },
+  { title: "切面微距", sub: "黑芝麻与核桃仁可见", img: "/media/cake-macro.webp", to: "/ejiao-cake" as RouteId },
+  { title: "午后茶席", sub: "5g 轻份量配一杯热茶", img: "/media/scene-tea.webp", to: "/ritual" as RouteId },
+  { title: "东方礼序", sub: "酒红礼袋拎得出门", img: "/media/gift-bag-real.webp", to: "/gift" as RouteId },
+];
+
 function HomePage({ navigate }: { navigate: (to: RouteId) => void }) {
+  const [activeKey, setActiveKey] = useState<"cake" | "candy" | "ritual">("cake");
+  const current = HOME_SHOWCASE.find((item) => item.id === activeKey) ?? HOME_SHOWCASE[0];
+
+  const switchShowcase = (id: "cake" | "candy" | "ritual") => {
+    if (id === activeKey) return;
+    runViewTransition(() => setActiveKey(id));
+  };
+
   return (
     <div className="wrap page-shell">
       <section className="hero-grid">
         <div>
-          <p className="kicker">TUNE SPRING · 新中式轻养生零食</p>
+          <span className="eyebrow-pill">TUNE SPRING · 新中式轻养生零食</span>
           <h1 className="h1-editorial">
             把中式食材
             <br />
@@ -39,7 +114,7 @@ function HomePage({ navigate }: { navigate: (to: RouteId) => void }) {
                 navigate("/ejiao-cake");
               }}
             >
-              看东阿阿胶糕
+              探索东阿阿胶糕 <span className="arrow">→</span>
             </a>
             <a
               href="/ritual"
@@ -55,139 +130,108 @@ function HomePage({ navigate }: { navigate: (to: RouteId) => void }) {
         </div>
         <div className="hero-media">
           <img
-            src="/media/cake-hero.webp"
-            alt="春也颐和东阿阿胶糕礼盒与独立小袋实拍"
+            src="/media/campaign-gift.webp"
+            alt="春也颐和东阿阿胶糕与阿胶富铁软糖洞石静物"
             fetchPriority="high"
           />
-          <span className="hero-seal">温润 · 有光</span>
+          <div className="hero-float-badge">温润 · 有光 · 东阿阿胶糕 × 富铁软糖</div>
         </div>
       </section>
 
-      <hr className="divider" />
+      <section className="section-gap reveal-on-scroll">
+        <div className="stage-header">
+          <div>
+            <p className="kicker">SIGNATURE COLLECTION · 精选展台</p>
+            <h2 className="h2-editorial" style={{ marginBottom: 0 }}>
+              轻盈入日常，点按切换细看
+            </h2>
+          </div>
+          <div className="segment-control" role="tablist" aria-label="切换主打商品">
+            {HOME_SHOWCASE.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={activeKey === item.id}
+                className={`segment-btn ${activeKey === item.id ? "is-active" : ""}`}
+                onClick={() => switchShowcase(item.id)}
+              >
+                {item.tab}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      <section>
-        <p className="kicker">DUAL COLLECTION · 双品矩阵</p>
-        <h2 className="h2-editorial">两款日常轻小食，各自顺手</h2>
-        <div className="grid-2" style={{ marginTop: 20 }}>
-          <article className="editorial-card">
-            <a
-              href="/ejiao-cake"
-              className="card-img"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/ejiao-cake");
-              }}
-            >
-              <img
-                src="/media/cake-40-open.webp"
-                alt="春也颐和东阿阿胶糕 5g×40 独立小袋"
-                loading="lazy"
-              />
-            </a>
-            <div className="card-body">
-              <div className="kicker" style={{ marginBottom: 0 }}>
-                阿胶添加量 ≥27% · 0 蔗糖添加
-              </div>
-              <h3 className="serif" style={{ fontSize: 22, margin: 0 }}>
-                东阿阿胶糕
+        <div className="flagship-stage">
+          <div className="stage-grid">
+            <div className="stage-visual">
+              <img src={current.img} alt={current.alt} />
+            </div>
+            <div>
+              <p className="kicker">{current.eyebrow}</p>
+              <h3 className="serif" style={{ fontSize: "clamp(22px, 3.6vw, 30px)", lineHeight: 1.32, margin: "0 0 12px" }}>
+                {current.title}
               </h3>
-              <p className="lead" style={{ fontSize: 14 }}>
-                5g × 40 块独立小袋，黑芝麻与核桃仁清晰可见。酒红长礼盒配米白腰封，茶桌自用与归家送礼皆体面。
-              </p>
-              <div className="price-row">
-                <div>
-                  <span className="price-num">¥69</span>{" "}
-                  <span className="price-unit">200g · 约 ¥1.73/块</span>
-                </div>
+              <p className="lead" style={{ fontSize: 14.5 }}>{current.desc}</p>
+              <div className="tag-pills">
+                {current.tags.map((t) => (
+                  <span key={t} className="soft-tag">{t}</span>
+                ))}
+              </div>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 20 }}>
+                <span className="price-num">{current.price}</span>
+                <span className="price-unit">{current.unit}</span>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                 <a
-                  href="/ejiao-cake"
-                  className="btn btn-outline btn-sm"
+                  href={current.route}
+                  className="btn btn-primary btn-sm"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigate("/ejiao-cake");
+                    navigate(current.route);
                   }}
                 >
-                  查看详情 →
+                  查看完整详情 <span className="arrow">→</span>
+                </a>
+                <a
+                  href={current.buyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline btn-sm"
+                >
+                  去抖音官方店 ↗
                 </a>
               </div>
             </div>
-          </article>
-
-          <article className="editorial-card">
-            <a
-              href="/iron-gummy"
-              className="card-img"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/iron-gummy");
-              }}
-            >
-              <img
-                src="/media/campaign-candy.webp"
-                alt="春也颐和阿胶富铁软糖透明旋盖瓶"
-                loading="lazy"
-              />
-            </a>
-            <div className="card-body">
-              <div className="kicker" style={{ marginBottom: 0 }}>
-                每粒含铁 3.6mg · 透明旋盖瓶
-              </div>
-              <h3 className="serif" style={{ fontSize: 22, margin: 0 }}>
-                阿胶富铁软糖
-              </h3>
-              <p className="lead" style={{ fontSize: 14 }}>
-                180g 约 60 粒，单粒约 3g。红葡萄与蔓越莓果味咀嚼感，放玄关或工位桌角，早上顺手拧盖取用。
-              </p>
-              <div className="price-row">
-                <div>
-                  <span className="price-num">¥19.9</span>{" "}
-                  <span className="price-unit">约 60 粒 · 约 ¥0.33/粒</span>
-                </div>
-                <a
-                  href="/iron-gummy"
-                  className="btn btn-outline btn-sm"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate("/iron-gummy");
-                  }}
-                >
-                  查看详情 →
-                </a>
-              </div>
-            </div>
-          </article>
+          </div>
         </div>
       </section>
 
-      <hr className="divider" />
-
-      <section className="grid-3">
-        <div className="info-panel">
-          <div className="kicker">01 · 实拍见料</div>
-          <h3 className="serif" style={{ margin: "0 0 6px", fontSize: 18 }}>
-            切面清晰，不藏糊
-          </h3>
-          <p className="lead" style={{ fontSize: 13.5 }}>
-            整盒 40 袋独立分装与掰开切面均采用实物原拍，买前看清手里那一块的样子。
-          </p>
-        </div>
-        <div className="info-panel">
-          <div className="kicker">02 · 成分透明</div>
-          <h3 className="serif" style={{ margin: "0 0 6px", fontSize: 18 }}>
-            统一换算到单份
-          </h3>
-          <p className="lead" style={{ fontSize: 13.5 }}>
-            不玩文字游戏，每 100g 标示与单块 5g / 单粒 3g 同步换算，严守普通食品边界。
-          </p>
-        </div>
-        <div className="info-panel">
-          <div className="kicker">03 · 东方礼序</div>
-          <h3 className="serif" style={{ margin: "0 0 6px", fontSize: 18 }}>
-            礼盒体面，拆开好分
-          </h3>
-          <p className="lead" style={{ fontSize: 13.5 }}>
-            低饱和酒红礼盒与米白腰封，既能拎得出门，也能让收礼人每天顺手吃完。
-          </p>
+      <section className="section-gap reveal-on-scroll">
+        <p className="kicker">VISUAL JOURNAL · 实拍与生活切片</p>
+        <h2 className="h2-editorial" style={{ marginBottom: 16 }}>
+          左右轻滑，看真实质感
+        </h2>
+        <div className="snap-scroller" role="region" aria-label="实拍与场景画廊">
+          {HOME_LOOKBOOK.map((card) => (
+            <a
+              key={card.title}
+              href={card.to}
+              className="snap-card"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate(card.to);
+              }}
+            >
+              <div className="snap-card-img">
+                <img src={card.img} alt={card.title} loading="lazy" />
+              </div>
+              <div className="snap-card-body">
+                <div className="serif" style={{ fontSize: 17, fontWeight: 600 }}>{card.title}</div>
+                <div style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 2 }}>{card.sub}</div>
+              </div>
+            </a>
+          ))}
         </div>
       </section>
     </div>
@@ -224,8 +268,8 @@ function EjiaoCakePage({ navigate }: { navigate: (to: RouteId) => void }) {
         </div>
 
         <div>
-          <p className="kicker">EJIAO CAKE · 实拍档案</p>
-          <h1 className="h1-editorial" style={{ fontSize: "clamp(28px,5vw,40px)" }}>
+          <span className="eyebrow-pill">EJIAO CAKE · 实拍档案</span>
+          <h1 className="h1-editorial" style={{ fontSize: "clamp(28px,5vw,42px)" }}>
             东阿阿胶糕
           </h1>
           <p className="lead">
@@ -276,7 +320,7 @@ function EjiaoCakePage({ navigate }: { navigate: (to: RouteId) => void }) {
               rel="noopener noreferrer"
               className="btn btn-primary"
             >
-              去抖音官方店购买 ↗
+              去抖音官方店购买 <span className="arrow">↗</span>
             </a>
             <a
               href="/transparency"
@@ -291,7 +335,7 @@ function EjiaoCakePage({ navigate }: { navigate: (to: RouteId) => void }) {
           </div>
 
           <div className="compliance-note" style={{ marginTop: 18 }}>
-            普通食品（其他食品·阿胶糕）。外盒标示「0 蔗糖添加」，食材本身含糖（营养表糖 17.1g/100g，单块 5g 约 0.86g、约 22 千卡）。含坚果与芝麻，过敏人群请以实物完整标签为准。
+            普通食品（其他食品·阿胶糕）。外盒标示「0 蔗糖添加」，食材本身含糖（营养表糖 17.1g/100g，单块 5g 约 0.86g、约 22 千卡）。含坚果与芝麻，过敏人群请留意包装配料表。
           </div>
         </div>
       </div>
@@ -336,8 +380,8 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
         </div>
 
         <div>
-          <p className="kicker">IRON-RICH GUMMY · 轻嚼小瓶</p>
-          <h1 className="h1-editorial" style={{ fontSize: "clamp(28px,5vw,40px)" }}>
+          <span className="eyebrow-pill">IRON-RICH GUMMY · 轻嚼小瓶</span>
+          <h1 className="h1-editorial" style={{ fontSize: "clamp(28px,5vw,42px)" }}>
             阿胶富铁软糖
           </h1>
           <p className="lead">
@@ -373,7 +417,7 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
                 strokeDashoffset={offset}
                 strokeLinecap="round"
                 transform="rotate(-90 46 46)"
-                style={{ transition: "stroke-dashoffset 0.35s ease" }}
+                style={{ transition: "stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1)" }}
               />
               <text
                 x="46"
@@ -394,7 +438,7 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
               <div className="serif" style={{ fontSize: 22, fontWeight: 700, margin: "4px 0" }}>
                 {count} 粒 · 含铁 {mg}mg
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
                 {[1, 2, 3].map((n) => (
                   <button
                     key={n}
@@ -419,7 +463,7 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
               rel="noopener noreferrer"
               className="btn btn-primary"
             >
-              去抖音官方店购买 ↗
+              去抖音官方店购买 <span className="arrow">↗</span>
             </a>
             <a
               href="/ritual"
@@ -434,7 +478,7 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
           </div>
 
           <div className="compliance-note" style={{ marginTop: 18 }}>
-            普通食品（凝胶糖果），非保健食品或药品。孕产妇、未成年人或有缺铁相关症状人群请遵循专业医生与营养师建议。完整配料及食用量以现行实物标签为准。
+            普通食品（凝胶糖果），非保健食品或药品。孕产妇、未成年人或有缺铁相关症状人群请遵循专业医生与营养师建议。
           </div>
         </div>
       </div>
@@ -453,15 +497,15 @@ function RitualPage() {
 
   return (
     <div className="wrap page-shell">
-      <p className="kicker">DAILY RITUAL · 早红晚黑节律器</p>
+      <span className="eyebrow-pill">DAILY RITUAL · 早红晚黑节律器</span>
       <h1 className="h1-editorial">给忙碌的日子，排一个轻节奏</h1>
       <p className="lead">
         早上玄关拧盖取软糖，晚上茶桌拆袋吃阿胶糕。自由调节每天份量，算清实际花费与一盒可享天数。
       </p>
 
-      <div className="editorial-card" style={{ marginTop: 24, padding: 22 }}>
+      <div className="flagship-stage" style={{ marginTop: 24 }}>
         <div className="grid-2" style={{ alignItems: "center" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
               <div>
                 <div className="serif" style={{ fontSize: 18, fontWeight: 600 }}>早 · 阿胶富铁软糖</div>
@@ -491,9 +535,9 @@ function RitualPage() {
             </div>
           </div>
 
-          <div className="info-panel" style={{ margin: 0 }}>
+          <div className="info-panel" style={{ background: "var(--bg-soft)", boxShadow: "none" }}>
             <div className="kicker" style={{ marginBottom: 4 }}>每日轻养生参考花费</div>
-            <div className="serif" style={{ fontSize: 38, fontWeight: 700, color: "var(--accent)", lineHeight: 1.15 }}>
+            <div className="serif" style={{ fontSize: 40, fontWeight: 700, color: "var(--accent)", lineHeight: 1.15 }}>
               ¥{dailyCost.toFixed(2)} <span style={{ fontSize: 15, fontWeight: 400, color: "var(--ink-muted)" }}>/ 天</span>
             </div>
             <div style={{ fontSize: 13.5, color: "var(--ink-muted)", marginTop: 10 }}>
@@ -505,9 +549,7 @@ function RitualPage() {
         </div>
       </div>
 
-      <hr className="divider" />
-
-      <div className="grid-3">
+      <div className="grid-3 section-gap reveal-on-scroll">
         {RITUAL_MOMENTS.map((m) => (
           <article key={m.time} className="editorial-card">
             <div className="card-img card-img-tall" style={{ maxHeight: 360 }}>
@@ -532,7 +574,7 @@ function RitualPage() {
 function GiftPage() {
   return (
     <div className="wrap page-shell">
-      <p className="kicker">ORIENTAL GIFTING · 东方礼序</p>
+      <span className="eyebrow-pill">ORIENTAL GIFTING · 东方礼序</span>
       <h1 className="h1-editorial">礼盒负责体面，小袋负责被吃完</h1>
       <p className="lead">
         低饱和窑变酒红礼盒搭配素雅米白腰封与手提丝带，内置 40 枚独立密封小袋。送长辈不显沉重，待客分食干净利落。
@@ -540,7 +582,7 @@ function GiftPage() {
 
       <div className="grid-3" style={{ marginTop: 26 }}>
         {GIFT_SCENES.map((g) => (
-          <article key={g.title} className="editorial-card">
+          <article key={g.title} className="editorial-card reveal-on-scroll">
             <div className="card-img">
               <img src={g.img} alt={g.title} loading="lazy" />
             </div>
@@ -553,9 +595,7 @@ function GiftPage() {
         ))}
       </div>
 
-      <hr className="divider" />
-
-      <div className="info-panel" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+      <div className="info-panel section-gap" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
         <div>
           <div className="kicker" style={{ marginBottom: 4 }}>选购与团购咨询</div>
           <div className="serif" style={{ fontSize: 20, fontWeight: 600 }}>
@@ -564,7 +604,7 @@ function GiftPage() {
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <a href={LINKS.cakeDouyin} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-            阿胶糕礼盒 ¥69 ↗
+            阿胶糕礼盒 ¥69 <span className="arrow">↗</span>
           </a>
           <a href={LINKS.candyDouyin} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
             富铁软糖 ¥19.9 ↗
@@ -581,31 +621,31 @@ function TransparencyPage() {
 
   return (
     <div className="wrap page-shell">
-      <p className="kicker">ARCHIVE · 成分与营养透明档案</p>
+      <span className="eyebrow-pill">ARCHIVE · 成分与营养透明档案</span>
       <h1 className="h1-editorial">先统一每百克，再换算手里这一份</h1>
       <p className="lead">
-        把包装背面的数字摊开看清楚。以下数值依据现有品牌包装转录整理，最终请以收到的现行批次实物完整标签为准。
+        把包装背面的数字摊开看清楚，方便同类横向比较，也能一眼知道手里这一块或一粒吃了多少。
       </p>
 
-      <div className="chip-row" style={{ marginTop: 22 }}>
+      <div className="segment-control" style={{ marginTop: 22 }}>
         <button
           type="button"
-          className={`chip ${tab === "cake" ? "is-active" : ""}`}
-          onClick={() => setTab("cake")}
+          className={`segment-btn ${tab === "cake" ? "is-active" : ""}`}
+          onClick={() => runViewTransition(() => setTab("cake"))}
         >
           东阿阿胶糕（单块 5g）
         </button>
         <button
           type="button"
-          className={`chip ${tab === "candy" ? "is-active" : ""}`}
-          onClick={() => setTab("candy")}
+          className={`segment-btn ${tab === "candy" ? "is-active" : ""}`}
+          onClick={() => runViewTransition(() => setTab("candy"))}
         >
           阿胶富铁软糖（单粒约 3g）
         </button>
       </div>
 
-      <div className="grid-2" style={{ marginTop: 18, alignItems: "start" }}>
-        <div>
+      <div className="grid-2" style={{ marginTop: 20, alignItems: "start" }}>
+        <div className="table-card">
           <table className="archival-table">
             <thead>
               <tr>
@@ -637,11 +677,11 @@ function TransparencyPage() {
             />
           </div>
           <div className="card-body">
-            <div className="kicker" style={{ marginBottom: 0 }}>普通食品合规声明</div>
+            <div className="kicker" style={{ marginBottom: 0 }}>普通食品说明</div>
             <p className="lead" style={{ fontSize: 13.5 }}>
               {tab === "cake"
                 ? "阿胶糕属于普通食品（其他食品），不具有疾病预防或治疗功能。外盒印有「0 蔗糖添加」，但原料自带糖分，故营养表标示糖 17.1g/100g（单块约 0.86g）。"
-                : "阿胶富铁软糖属于普通食品（凝胶糖果），单粒标示含铁 3.6mg（占每日参考值约 24%）。如有持续疲劳或疑似缺铁情况，请及时就医检查，不可用零食替代医疗干预。"}
+                : "阿胶富铁软糖属于普通食品（凝胶糖果），单粒标示含铁 3.6mg（占每日参考值约 24%）。如有持续疲劳或疑似缺铁情况，请及时就医检查。"}
             </p>
           </div>
         </div>
@@ -654,7 +694,7 @@ export function App({ initialPath }: { initialPath?: string }) {
   const [route, setRoute] = useState<RouteId>(() =>
     normalizePath(initialPath ?? (typeof window !== "undefined" ? window.location.pathname : "/"))
   );
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     const onPop = () => setRoute(normalizePath(window.location.pathname));
@@ -663,8 +703,8 @@ export function App({ initialPath }: { initialPath?: string }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   useEffect(() => {
     const meta = ROUTES.find((r) => r.id === route) ?? ROUTES[0];
@@ -674,7 +714,7 @@ export function App({ initialPath }: { initialPath?: string }) {
   const navigate = (to: RouteId) => {
     if (to !== route) {
       window.history.pushState({}, "", to);
-      setRoute(to);
+      runViewTransition(() => setRoute(to));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -691,6 +731,7 @@ export function App({ initialPath }: { initialPath?: string }) {
       <header className="site-header">
         <div className="wrap header-inner">
           <a href="/" className="brand-link" onClick={navClick("/")}>
+            <span className="brand-seal" aria-hidden="true">春</span>
             <span className="brand-cn">{BRAND.cn}</span>
             <span className="brand-en">{BRAND.en}</span>
           </a>
@@ -712,10 +753,10 @@ export function App({ initialPath }: { initialPath?: string }) {
             <button
               type="button"
               className="icon-btn"
-              onClick={() => setDark((d) => !d)}
-              aria-label="切换宣纸浅色与窑变暗夜主题"
+              onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+              aria-label="切换宣纸浅色与窑变夜色主题"
             >
-              {dark ? "宣纸" : "夜色"}
+              {theme === "light" ? "夜色" : "宣纸"}
             </button>
             <a
               href={LINKS.cakeDouyin}
@@ -723,7 +764,7 @@ export function App({ initialPath }: { initialPath?: string }) {
               rel="noopener noreferrer"
               className="btn btn-primary btn-sm"
             >
-              官方店 ↗
+              官方店 <span className="arrow">↗</span>
             </a>
           </div>
         </div>
@@ -744,15 +785,13 @@ export function App({ initialPath }: { initialPath?: string }) {
             <strong className="serif" style={{ letterSpacing: "0.18em", color: "var(--ink)" }}>
               {BRAND.cn} · {BRAND.en}
             </strong>
-            <div style={{ marginTop: 4 }}>
-              {BRAND.company} · 部分生活氛围图为艺术示意，配料与营养以实物标签为准。
-            </div>
+            <div style={{ marginTop: 4 }}>{BRAND.company}</div>
           </div>
           <div className="footer-links">
             <a href="/gift" onClick={navClick("/gift")}>礼赠定制</a>
             <a href="/transparency" onClick={navClick("/transparency")}>成分透明</a>
-            <a href={LINKS.cakeDouyin} target="_blank" rel="noopener noreferrer">阿胶糕 ↗</a>
-            <a href={LINKS.candyDouyin} target="_blank" rel="noopener noreferrer">富铁软糖 ↗</a>
+            <a href={LINKS.cakeDouyin} target="_blank" rel="noopener noreferrer">东阿阿胶糕 ↗</a>
+            <a href={LINKS.candyDouyin} target="_blank" rel="noopener noreferrer">阿胶富铁软糖 ↗</a>
           </div>
         </div>
       </footer>
