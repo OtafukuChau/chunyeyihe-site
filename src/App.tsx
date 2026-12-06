@@ -360,9 +360,9 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
 
   return (
     <div className="wrap page-shell">
-      <div className="grid-2" style={{ alignItems: "start" }}>
-        <div>
-          <div className="gallery-main" style={{ aspectRatio: "3 / 4", maxHeight: 540 }}>
+      <div className="product-detail-grid">
+        <div className="product-gallery-col">
+          <div className="gallery-main gallery-square">
             <img src={gallery[imgIdx].src} alt={gallery[imgIdx].caption} />
           </div>
           <div className="gallery-caption">{gallery[imgIdx].caption}</div>
@@ -375,7 +375,7 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
                 onClick={() => setImgIdx(i)}
                 aria-label={g.caption}
               >
-                <img src={g.src} alt="" loading="lazy" />
+                <img src={g.src} alt="" loading="lazy" decoding="async" />
               </button>
             ))}
           </div>
@@ -403,6 +403,12 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
               <div className="spec-val">¥19.9</div>
               <div className="spec-lbl">约 ¥0.33 / 粒</div>
             </div>
+          </div>
+
+          <div className="tag-pills">
+            <span className="soft-tag">红葡萄 × 蔓越莓果味</span>
+            <span className="soft-tag">单粒约 10 kcal</span>
+            <span className="soft-tag">透明旋盖瓶易收纳</span>
           </div>
 
           <div className="ring-box">

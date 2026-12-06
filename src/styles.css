@@ -895,6 +895,41 @@ button {
   margin-top: 4px;
 }
 
+/* Product Detail Balanced Grid */
+.product-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.product-detail-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 820px) {
+  .product-detail-grid {
+    grid-template-columns: 0.94fr 1.06fr;
+    gap: 40px;
+  }
+
+  .product-gallery-col {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.gallery-square {
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+}
+
+@media (min-width: 820px) {
+  .gallery-square {
+    aspect-ratio: 1 / 1.08;
+  }
+}
+
 /* Gallery */
 .gallery-main {
   aspect-ratio: 4 / 3;
