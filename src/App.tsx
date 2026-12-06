@@ -236,6 +236,30 @@ function HomePage({ navigate }: { navigate: (to: RouteId) => void }) {
           </div>
         </div>
       </section>
+
+      <section className="section-gap reveal-on-scroll">
+        <div className="info-panel" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 20 }}>
+          <div style={{ maxWidth: 640 }}>
+            <p className="kicker" style={{ marginBottom: 6 }}>ABOUT TUNE SPRING · 品牌介绍</p>
+            <h2 className="serif" style={{ fontSize: "clamp(20px, 3.4vw, 26px)", margin: "0 0 8px", lineHeight: 1.35 }}>
+              年轻人的新中式轻养生小食
+            </h2>
+            <p className="lead" style={{ fontSize: 14 }}>
+              春也颐和相信，好的东方滋养不必停留在沉重的节日礼盒里。我们把熟悉的黑芝麻、核桃仁与阿胶放进 5g 独立小袋和透明旋盖小瓶，让日常照顾自己变得轻盈、透明、容易坚持。
+            </p>
+          </div>
+          <a
+            href="/story"
+            className="btn btn-outline btn-sm"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/story");
+            }}
+          >
+            阅读品牌介绍 <span className="arrow">→</span>
+          </a>
+        </div>
+      </section>
     </div>
   );
 }
@@ -699,6 +723,147 @@ function TransparencyPage() {
   );
 }
 
+function StoryPage({ navigate }: { navigate: (to: RouteId) => void }) {
+  const pillars = [
+    {
+      num: "01",
+      title: "熟悉好料，看得清切面",
+      desc: "围绕黑芝麻、核桃仁、红枣、枸杞与阿胶等熟悉的中式食材打磨风味，把配料与单份换算坦诚写清楚，不靠玄乎概念。",
+    },
+    {
+      num: "02",
+      title: "轻盈形态，随手好坚持",
+      desc: "5g 独立密封小袋与透明旋盖小瓶，放玄关、工位或茶桌边，不脏手、不散乱，把日常养护拆成顺手的小动作。",
+    },
+    {
+      num: "03",
+      title: "东方礼序，送人自用皆宜",
+      desc: "低饱和酒红礼盒配素雅米白腰封，拎得出门、摆得上桌，更希望每一份礼物都能被收礼人真正拆开吃完。",
+    },
+  ];
+
+  return (
+    <div className="wrap page-shell">
+      <section className="hero-grid">
+        <div>
+          <span className="eyebrow-pill">ABOUT US · 品牌介绍</span>
+          <h1 className="h1-editorial">
+            春也常新，
+            <br />
+            颐和入日常
+          </h1>
+          <p className="lead" style={{ marginBottom: 14 }}>
+            {BRAND.tagline1}
+            {BRAND.tagline2}
+          </p>
+          <p className="lead" style={{ fontSize: 14 }}>
+            <strong>春也颐和（TUNE SPRING）</strong>隶属于{BRAND.company}，专注新中式轻养生零食。我们希望把传统东方食养食材从「只属于节日的沉重礼盒」中解放出来，以年轻、简约、有质感的方式，重新放回现代人的茶桌、书桌与通勤包里。
+          </p>
+          <div className="hero-actions">
+            <a
+              href="/ejiao-cake"
+              className="btn btn-primary"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/ejiao-cake");
+              }}
+            >
+              浏览主打产品 <span className="arrow">→</span>
+            </a>
+            <a
+              href="/transparency"
+              className="btn btn-outline"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/transparency");
+              }}
+            >
+              查看成分透明档案
+            </a>
+          </div>
+        </div>
+
+        <div className="hero-media">
+          <img
+            src="/media/scene-tea.webp"
+            alt="春也颐和午后茶席与东阿阿胶糕"
+            decoding="async"
+          />
+          <div className="hero-float-badge">春也颐和 · TUNE SPRING</div>
+        </div>
+      </section>
+
+      <section className="section-gap reveal-on-scroll">
+        <p className="kicker">OUR PHILOSOPHY · 三个坚持</p>
+        <h2 className="h2-editorial" style={{ marginBottom: 20 }}>
+          克制、透明、长久陪伴
+        </h2>
+        <div className="grid-3">
+          {pillars.map((p) => (
+            <div key={p.num} className="info-panel">
+              <div className="kicker">{p.num}</div>
+              <h3 className="serif" style={{ fontSize: 19, margin: "0 0 8px" }}>
+                {p.title}
+              </h3>
+              <p className="lead" style={{ fontSize: 14 }}>
+                {p.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section-gap reveal-on-scroll">
+        <div className="flagship-stage">
+          <div className="stage-grid">
+            <div className="stage-visual">
+              <img
+                src="/media/gift-set-study.webp"
+                alt="春也颐和酒红礼盒与手提礼袋套装"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div>
+              <p className="kicker">BRAND PROFILE · 品牌档案</p>
+              <h3 className="serif" style={{ fontSize: 24, margin: "0 0 12px" }}>
+                春也颐和 TUNE SPRING
+              </h3>
+              <p className="lead" style={{ fontSize: 14, marginBottom: 16 }}>
+                当前主力呈现「东阿阿胶糕（5g × 40 块）」与「阿胶富铁软糖（180g 约 60 粒）」两款日常轻小食，坚持普通食品透明口径，让每一次自用与礼赠都安心、体面。
+              </p>
+              <div className="tag-pills">
+                <span className="soft-tag">{BRAND.company}</span>
+                <span className="soft-tag">抖音品牌官方直营</span>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <a
+                  href={LINKS.cakeDouyin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-sm"
+                >
+                  前往抖音官方店 <span className="arrow">↗</span>
+                </a>
+                <a
+                  href="/gift"
+                  className="btn btn-outline btn-sm"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate("/gift");
+                  }}
+                >
+                  了解礼赠与定制
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function App({ initialPath }: { initialPath?: string }) {
   const [route, setRoute] = useState<RouteId>(() =>
     normalizePath(initialPath ?? (typeof window !== "undefined" ? window.location.pathname : "/"))
@@ -789,6 +954,7 @@ export function App({ initialPath }: { initialPath?: string }) {
           {route === "/ritual" && <RitualPage />}
           {route === "/gift" && <GiftPage />}
           {route === "/transparency" && <TransparencyPage />}
+          {route === "/story" && <StoryPage navigate={navigate} />}
         </div>
       </main>
 
@@ -801,6 +967,7 @@ export function App({ initialPath }: { initialPath?: string }) {
             <div style={{ marginTop: 4 }}>{BRAND.company}</div>
           </div>
           <div className="footer-links">
+            <a href="/story" onClick={navClick("/story")}>品牌介绍</a>
             <a href="/gift" onClick={navClick("/gift")}>礼赠定制</a>
             <a href="/transparency" onClick={navClick("/transparency")}>成分透明</a>
             <a href={LINKS.cakeDouyin} target="_blank" rel="noopener noreferrer">东阿阿胶糕 ↗</a>

@@ -4,7 +4,8 @@ export type RouteId =
   | "/iron-gummy"
   | "/ritual"
   | "/gift"
-  | "/transparency";
+  | "/transparency"
+  | "/story";
 
 export interface RouteMeta {
   id: RouteId;
@@ -62,6 +63,14 @@ export const ROUTES: RouteMeta[] = [
     title: "成分与营养透明档案 · 春也颐和",
     description:
       "东阿阿胶糕与阿胶富铁软糖完整营养表对照（每100g 与单块/单粒换算）及普通食品合规说明。",
+  },
+  {
+    id: "/story",
+    label: "品牌介绍",
+    shortLabel: "品牌",
+    title: "品牌介绍 · 春也颐和 TUNE SPRING",
+    description:
+      "春也颐和 TUNE SPRING 品牌故事：把中式食材做成随手可享的小食，再忙也给自己留一点好好过日子的时间。",
   },
 ];
 
