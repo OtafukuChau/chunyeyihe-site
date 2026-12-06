@@ -3,21 +3,21 @@
 :root {
   color-scheme: light dark;
 
-  --bg-light: #faf6f0;
+  --bg-light: #ffffff;
   --bg-dark: #140a0c;
-  --bg-soft-light: #f2eae0;
+  --bg-soft-light: #f6f6f7;
   --bg-soft-dark: #201114;
-  --surface-light: rgba(255, 252, 248, 0.88);
-  --surface-dark: rgba(38, 20, 24, 0.86);
-  --ink-light: #261518;
+  --surface-light: #ffffff;
+  --surface-dark: rgba(38, 20, 24, 0.88);
+  --ink-light: #1a1718;
   --ink-dark: #f7f1e8;
-  --ink-muted-light: #6e5955;
+  --ink-muted-light: #666163;
   --ink-muted-dark: #c4b0a8;
   --accent-light: #7d2434;
   --accent-dark: #e49ca4;
-  --accent-soft-light: #f2e1e0;
+  --accent-soft-light: #f9eff1;
   --accent-soft-dark: #3b1c22;
-  --celadon-light: #596d5e;
+  --celadon-light: #526858;
   --celadon-dark: #9db6a3;
   --champagne-light: #c8a986;
   --champagne-dark: #dfc49c;
@@ -71,21 +71,26 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(900px 560px at 88% -8%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 68%),
-    radial-gradient(760px 520px at 8% 36%, color-mix(in oklab, var(--champagne) 14%, transparent), transparent 72%);
-  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.72;
   -webkit-font-smoothing: antialiased;
   padding-bottom: 92px;
+  overflow-x: clip;
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(900px 560px at 88% -8%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 68%),
+    radial-gradient(760px 520px at 8% 36%, color-mix(in oklab, var(--champagne) 10%, transparent), transparent 72%);
+  background-attachment: fixed;
 }
 
 @media (min-width: 768px) {
@@ -124,18 +129,18 @@ button {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 16px;
+  padding-inline: 20px;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 640px) {
   .wrap {
-    padding: 0 22px;
+    padding-inline: 28px;
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .wrap {
-    padding: 0 36px;
+    padding-inline: 36px;
   }
 }
 
@@ -168,50 +173,46 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.25s var(--spring-snappy);
 }
 
 .brand-link:hover {
-  opacity: 0.85;
+  opacity: 0.84;
 }
 
-.brand-seal {
-  width: 32px;
-  height: 32px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, var(--accent), color-mix(in oklab, var(--accent) 72%, #24090e));
-  color: #faf6f0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: 600;
-  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 28%, transparent);
+.brand-link:active {
+  transform: scale(0.97);
 }
 
-[data-theme="dark"] .brand-seal {
-  color: #140a0c;
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.brand-lockup {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  gap: 3px;
 }
 
 .brand-cn {
   font-family: var(--font-serif);
   font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+}
+
+.brand-sub {
+  font-family: "Cormorant Garamond", var(--font-serif);
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.2em;
-}
-
-.brand-en {
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--ink-muted);
-  display: none;
-}
-
-@media (min-width: 560px) {
-  .brand-en {
-    display: inline;
-  }
+  letter-spacing: 0.34em;
+  color: var(--accent);
+  padding-left: 1px;
 }
 
 .desktop-nav {
@@ -485,11 +486,12 @@ button {
 .hero-media {
   position: relative;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 26px;
   background: var(--bg-soft);
   aspect-ratio: 4 / 3;
   box-shadow: var(--shadow-soft);
   border: 1px solid var(--hairline);
+  margin: 0;
 }
 
 .hero-media img {
@@ -676,15 +678,26 @@ button {
   border: 1px solid var(--hairline);
 }
 
-/* Swipeable Lookbook Strip (Modern Web Guidance: natural-interactions) */
+/* Swipeable Lookbook Strip: Mobile touch swipe (hidden scrollbar) + Desktop scroll-linked glide */
+.lookbook-viewport {
+  overflow: hidden;
+  padding: 6px 0 10px;
+}
+
 .snap-scroller {
   display: flex;
   gap: 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 4px 2px 14px;
+  padding: 4px 2px 10px;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.snap-scroller::-webkit-scrollbar,
+.thumb-row::-webkit-scrollbar {
+  display: none;
 }
 
 .snap-card {
@@ -698,15 +711,43 @@ button {
   transition: transform 0.35s var(--spring-soft), box-shadow 0.3s ease;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 600px) {
   .snap-card {
-    flex: 0 0 42%;
+    flex: 0 0 46%;
   }
 }
 
-@media (min-width: 980px) {
+@media (min-width: 820px) {
+  .snap-scroller {
+    overflow-x: visible;
+    scroll-snap-type: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(260px, 1fr));
+    gap: 20px;
+    padding: 4px 0 12px;
+  }
+
   .snap-card {
-    flex: 1 1 0;
+    flex: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes scroll-glide-track {
+        0% {
+          transform: translateX(48px);
+        }
+        100% {
+          transform: translateX(-48px);
+        }
+      }
+
+      .snap-scroller {
+        animation: scroll-glide-track linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
   }
 }
 
@@ -885,6 +926,8 @@ button {
   scroll-snap-type: x proximity;
   padding: 2px 2px 6px;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .thumb-btn {

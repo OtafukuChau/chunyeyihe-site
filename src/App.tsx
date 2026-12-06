@@ -212,26 +212,28 @@ function HomePage({ navigate }: { navigate: (to: RouteId) => void }) {
         <h2 className="h2-editorial" style={{ marginBottom: 16 }}>
           左右轻滑，看真实质感
         </h2>
-        <div className="snap-scroller" role="region" aria-label="实拍与场景画廊">
-          {HOME_LOOKBOOK.map((card) => (
-            <a
-              key={card.title}
-              href={card.to}
-              className="snap-card"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(card.to);
-              }}
-            >
-              <div className="snap-card-img">
-                <img src={card.img} alt={card.title} loading="lazy" />
-              </div>
-              <div className="snap-card-body">
-                <div className="serif" style={{ fontSize: 17, fontWeight: 600 }}>{card.title}</div>
-                <div style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 2 }}>{card.sub}</div>
-              </div>
-            </a>
-          ))}
+        <div className="lookbook-viewport">
+          <div className="snap-scroller" role="region" aria-label="实拍与场景画廊">
+            {HOME_LOOKBOOK.map((card) => (
+              <a
+                key={card.title}
+                href={card.to}
+                className="snap-card"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(card.to);
+                }}
+              >
+                <div className="snap-card-img">
+                  <img src={card.img} alt={card.title} loading="lazy" decoding="async" />
+                </div>
+                <div className="snap-card-body">
+                  <div className="serif" style={{ fontSize: 17, fontWeight: 600 }}>{card.title}</div>
+                  <div style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 2 }}>{card.sub}</div>
+                </div>
+              </a>
+            ))}
+          </div>
         </div>
       </section>
     </div>
@@ -347,9 +349,9 @@ function IronGummyPage({ navigate }: { navigate: (to: RouteId) => void }) {
   const [count, setCount] = useState(2);
   const [imgIdx, setImgIdx] = useState(0);
   const gallery = [
-    { src: "/media/campaign-candy.webp", caption: "白粉纸盒与枣形深酒红软糖视觉" },
-    { src: "/media/candy-real.webp", caption: "实物外盒正面 · 净含量 180g" },
-    { src: "/media/candy-open.webp", caption: "开盒内含透明旋盖瓶 · 单手易取" },
+    { src: "/media/campaign-candy.webp", caption: "白粉纸盒与枣形深酒红软糖静物" },
+    { src: "/media/scene-morning.webp", caption: "晨间书桌 · 透明磨砂旋盖瓶随手取用" },
+    { src: "/media/campaign-ritual.webp", caption: "早红晚黑 · 双品日常轻养生搭配" },
   ];
   const mg = (count * 3.6).toFixed(1);
   const pct = Math.min(100, Math.round(((count * 3.6) / 15) * 100));
@@ -671,9 +673,10 @@ function TransparencyPage() {
         <div className="editorial-card">
           <div className="card-img" style={{ aspectRatio: "4 / 3" }}>
             <img
-              src={tab === "cake" ? "/media/cake-label.webp" : "/media/candy-real.webp"}
-              alt={tab === "cake" ? "阿胶糕实物背标局部" : "阿胶富铁软糖包装正面"}
+              src={tab === "cake" ? "/media/scene-ingredients.webp" : "/media/campaign-candy.webp"}
+              alt={tab === "cake" ? "东阿阿胶糕东方食材解构静物" : "阿胶富铁软糖品牌静物"}
               loading="lazy"
+              decoding="async"
             />
           </div>
           <div className="card-body">
@@ -730,10 +733,17 @@ export function App({ initialPath }: { initialPath?: string }) {
     <>
       <header className="site-header">
         <div className="wrap header-inner">
-          <a href="/" className="brand-link" onClick={navClick("/")}>
-            <span className="brand-seal" aria-hidden="true">春</span>
-            <span className="brand-cn">{BRAND.cn}</span>
-            <span className="brand-en">{BRAND.en}</span>
+          <a href="/" className="brand-link" onClick={navClick("/")} aria-label="春也颐和 TUNE SPRING 首页">
+            <svg className="brand-emblem" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="10" stroke="currentColor" strokeWidth="1.4" opacity="0.9" />
+              <rect x="5.5" y="5.5" width="25" height="25" rx="7" stroke="currentColor" strokeWidth="0.9" opacity="0.38" />
+              <path d="M18 10.5c2.6 3 4.2 5.4 4.2 7.8a4.2 4.2 0 1 1-8.4 0c0-2.4 1.6-4.8 4.2-7.8Z" stroke="currentColor" strokeWidth="1.35" />
+              <path d="M18 14.5v10.5M14.5 23.5h7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            <span className="brand-lockup">
+              <span className="brand-cn">春也颐和</span>
+              <span className="brand-sub">TUNE SPRING</span>
+            </span>
           </a>
 
           <nav className="desktop-nav" aria-label="主导航">
@@ -754,9 +764,9 @@ export function App({ initialPath }: { initialPath?: string }) {
               type="button"
               className="icon-btn"
               onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-              aria-label="切换宣纸浅色与窑变夜色主题"
+              aria-label="切换纯白浅色与窑变夜色主题"
             >
-              {theme === "light" ? "夜色" : "宣纸"}
+              {theme === "light" ? "夜色" : "纯白"}
             </button>
             <a
               href={LINKS.cakeDouyin}
