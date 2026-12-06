@@ -124,7 +124,13 @@ button {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 16px;
+}
+
+@media (min-width: 480px) {
+  .wrap {
+    padding: 0 22px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -365,9 +371,9 @@ button {
   min-height: 50px;
   border-radius: var(--radius-pill);
   font-size: 11px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--ink-muted);
-  gap: 2px;
+  gap: 3px;
   transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--spring-snappy);
 }
 
@@ -381,10 +387,10 @@ button {
   font-weight: 600;
 }
 
-.tab-dot {
-  font-family: var(--font-serif);
-  font-size: 14px;
-  line-height: 1.1;
+.tab-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 /* Page Shell & Typography */
@@ -511,16 +517,17 @@ button {
 
 .hero-float-badge {
   position: absolute;
-  left: 16px;
-  bottom: 16px;
-  padding: 10px 16px;
-  border-radius: 16px;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 7px 13px;
+  border-radius: 14px;
   background: rgba(34, 15, 19, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: #faf6f0;
-  font-size: 12.5px;
-  letter-spacing: 0.08em;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
   border: 1px solid rgba(250, 246, 240, 0.22);
 }
 
@@ -548,27 +555,46 @@ button {
 }
 
 .segment-control {
-  display: inline-flex;
-  padding: 5px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 100%;
+  padding: 4px;
   border-radius: var(--radius-pill);
   background: var(--bg-soft);
   border: 1px solid var(--hairline);
   gap: 4px;
-  align-self: flex-start;
-  max-width: 100%;
-  overflow-x: auto;
+}
+
+@media (min-width: 640px) {
+  .segment-control {
+    display: inline-flex;
+    width: auto;
+    padding: 5px;
+  }
 }
 
 .segment-btn {
-  padding: 9px 18px;
+  padding: 9px 8px;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink-muted);
-  font-size: 13.5px;
-  letter-spacing: 0.05em;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--spring-snappy);
+}
+
+@media (min-width: 640px) {
+  .segment-btn {
+    padding: 9px 18px;
+    font-size: 13.5px;
+    letter-spacing: 0.05em;
+  }
 }
 
 .segment-btn:hover {
@@ -942,8 +968,15 @@ button {
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
-  padding: 12px 20px;
+  padding: 10px 14px;
   box-shadow: var(--shadow-soft);
+  overflow-x: auto;
+}
+
+@media (min-width: 640px) {
+  .table-card {
+    padding: 12px 20px;
+  }
 }
 
 .archival-table {
@@ -954,9 +987,17 @@ button {
 
 .archival-table th,
 .archival-table td {
-  padding: 13px 6px;
+  padding: 11px 4px;
   border-bottom: 1px solid var(--hairline);
-  font-size: 14px;
+  font-size: 13px;
+}
+
+@media (min-width: 640px) {
+  .archival-table th,
+  .archival-table td {
+    padding: 13px 6px;
+    font-size: 14px;
+  }
 }
 
 .archival-table tr:last-child td {

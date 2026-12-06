@@ -633,14 +633,14 @@ function TransparencyPage() {
           className={`segment-btn ${tab === "cake" ? "is-active" : ""}`}
           onClick={() => runViewTransition(() => setTab("cake"))}
         >
-          东阿阿胶糕（单块 5g）
+          东阿阿胶糕 · 5g
         </button>
         <button
           type="button"
           className={`segment-btn ${tab === "candy" ? "is-active" : ""}`}
           onClick={() => runViewTransition(() => setTab("candy"))}
         >
-          阿胶富铁软糖（单粒约 3g）
+          富铁软糖 · 3g
         </button>
       </div>
 
@@ -806,7 +806,13 @@ export function App({ initialPath }: { initialPath?: string }) {
               className={route === id ? "is-active" : ""}
               onClick={navClick(id)}
             >
-              <span className="tab-dot">{item.shortLabel.slice(0, 1)}</span>
+              <svg className="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {id === "/" && <><path d="M3 10.5 12 3l9 7.5" /><path d="M5.5 9.5V20h13V9.5" /></>}
+                {id === "/ejiao-cake" && <><rect x="3.5" y="7" width="17" height="12" rx="3" /><path d="M9.5 7v12M14.5 7v12" /></>}
+                {id === "/iron-gummy" && <><rect x="7" y="6" width="10" height="14" rx="4" /><path d="M8.5 6V4.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5V6" /></>}
+                {id === "/ritual" && <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>}
+                {id === "/transparency" && <><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" /></>}
+              </svg>
               <span>{item.shortLabel}</span>
             </a>
           );
